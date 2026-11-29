@@ -6,6 +6,64 @@ interpreting download counts and analytics. Append new incidents at the top.
 
 ---
 
+## 2026-11-17 → ongoing — Metronome v3: the holdouts client follows the France pack's update manifest (36 listings)
+
+**What happened:** on 2026-11-17 pierreggt's France pack released new versions
+across its custom per-map update JSONs (`pierreggt/subwaybuilder-maps-france`,
+`updates/*-update.json`): 2.0.1 for most maps, 2.0.2 for lyon and
+paris-ile-de-france, 2.1.0 for marseille, 2.0.0 for toulouse. From that day
+every one of the 30 core FR listings is fetched in the same 2–7 UTC hours on
+every snapshot day (first counted 2026-11-18). The cohort runs flat at ~160–345
+fetches/day for 12 days with no release-wave decay. In the nine days before the
+release it had no full-pack lockstep hour at all. The watch issue (#13861)
+flagged the cohort on 2026-11-27.
+
+**Not an adoption wave:** maps installed only by full-pack users gained more
+in 12 days than in their whole prior lifetime: troyes 29 → +65, limoges
+30 → +65, pau 39 → +68, guyane 44 → +73, about 5.5/day per listing. An update of
+the existing install base cannot exceed that base. Every FR version passes
+integrity, including `config_version_matches_tag`, so no registry-side version
+mismatch explains the re-fetches.
+
+**Same client as the holdouts:** `mfn-lasvegas@2.0.0`, the holdouts loop's
+re-listed version (#15041), rides the FR clock at +0.92 per loop hour. That
+answers the open question in #15487: the holdouts loop did move to 2.0.0.
+jerusalem stays frozen under the holdouts spec. The mechanism matches v2: the
+client follows the pack's update manifest, so a release moves the loop rather
+than ending it. The UA cohort went quiet on 2026-10-29, and this client resumed
+on the next pack release it held.
+
+**Correction:** `history/loop-repair-specs/2026_11_29_metronome_fetch_fr_v3.json`
+(`auto_apply: true`, `incident_end` open) uses the v2 adoption model with the
+same three clean yukina pack-refresh peers. It has 30 core adoption targets
+from 2026-11-18, all with `install_base: "adjusted"` because the prior versions
+of lyon, marseille and paris-ile-de-france carry the 2026-08
+french-city-code-loop attribution. `daily_spurious_cap: 4` is the measured
+per-listing loop rate rounded down (lockstep-hour fetches per snapshot day
+across the core: median 4.92, p25 3.67). The spec also has six rider targets on
+the core loop's clock: paris-ile-de-france 1.2, eurodistrict-bale 1.7,
+lille 1.5, arc-mediterraneen 1.4, grand-geneve 1.8 and mfn-lasvegas@2.0.0 0.9
+per cycle. The preview before the first apply was **+1,396 fetches** across 374
+day-deltas: ~40 per pack-only map, 13–30 for the flagships, and 25–60 per
+rider.
+
+**Residual effects:**
+
+- The cap of 4 leaves loop fetches above it credited on days with many slots
+  (2026-11-21 fired 7 times), so it errs toward attributing less.
+- As in v2, the latest 1–2 days are uncorrected until the next guard re-apply.
+- The next pack release will likely move the loop onto the new versions.
+  Extend the targets when the guard reports the new versions as
+  `untargeted-version`.
+
+**Running log** (append one line per re-apply or status change):
+
+- 2026-11-17 — onset (France pack release day; first counted snapshot 2026-11-18).
+- 2026-11-27 — watch issue flags 35 FR listings as an uncovered candidate.
+- 2026-11-29 — v3 spec added (adoption ×30, riders ×6, cap 4); preview +1,396.
+
+---
+
 ## 2026-09-06 → 2026-10-29 — Metronome v2: UA cohort follows the eu-maps update manifest (22 listings) + two holdouts (UA spec closed 2026-11-05; holdouts still fetched, frozen)
 
 **What happened:** the metronome re-fetcher (v1 entry below) resumed on
