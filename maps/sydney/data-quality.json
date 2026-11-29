@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "sydney",
+  "answers": {
+    "workplace_count": "physical_inferred",
+    "workplace_granularity": "adm4",
+    "workplace_resolution": "mesh_125_or_adm5",
+    "workplace_intensity": "measured_per_unit",
+    "resident_count": "employed_residents",
+    "resident_granularity": "adm4",
+    "resident_resolution": "mesh_125_or_adm5",
+    "resident_intensity": "measured_per_unit",
+    "od_metric": "full_matrix",
+    "od_granularity": "adm4"
+  },
+  "notes": "Resident + job totals are TfNSW Travel Zone Projections 2024 (2026 horizon, 2021 census base) per travel zone (~2,500 in box), placed to ABS 2021 mesh blocks with TfNSW's published TZ21–MB21 population/employment concordance, then onto one demand point per SA1. Commute flows are O/D: the 2021 Census place-of-work matrix from ABS TableBuilder, SA2 (Usual residence) x SA2 (Place of work) carrying the pair magnitudes and SA1 (UR) x SA2 (POW) giving each SA1 its own destination pattern (the SA1 table loses 16.7% of cells to ABS perturbation, hence SA2 for magnitudes), fitted to the 2026 point and SA2-pair margins. Usual home-workers, whose place of work is coded to their home, are removed using JTW 2011 travel-mode rates; only commuters both living and working in the box are modelled (2.89M of 3.00M employed residents).\n\n— Reviewer confirmation (2026-11-29): all answers confirmed as filed. workplace_count physical_inferred — TZP24 employment is built on 2021 Census place-of-work counts, adjusted for undercount and projected to 2026 via SA4 industry projections and the FEDD development database; a reconstruction of a physical census count rather than the count itself, so the inferred rung (not physical_measured, which would price 0.862) is kept. workplace/resident granularity adm4 — travel zones (TZ21, 4,236 statewide; ~2,500 in the box, a few thousand residents each) are comparable in scale to JP 町丁目 and CZ ZSJ-díly. resident_count employed_residents — TZP24 Workforce = employed persons aged 15+ by usual place of residence, per travel zone. Placement mesh_125_or_adm5 × measured_per_unit (both pillars) — TZ totals split to ABS mesh blocks via TfNSW's TZ21–MB21 concordance, then one demand point per SA1. Bundle check (v2.1.0): job/resident ratio ~13.8 (CBD, 1.5 km), ~24.9 (Port Botany), ~7.0 (Wetherill Park) vs ~0.41 (Kellyville); 41% of neighbouring point pairs within 600 m have jobs at one and none at the other — the mesh-block employment weights carry an independent workplace signal (not resident-weighted). Open item: the derivation of the concordance employment weights was not verifiable (TfNSW site blocks automated downloads); 2021 POW counts per mesh block → measured_per_unit (as filed, 0.828); a land-use model fit to the TZ totals → fine_types_calibrated (0.798) — tier-neutral; author asked to confirm. od full_matrix @ adm4 — ABS 2021 Census place-of-work is an enumeration; SA2 (UR) × SA2 (POW) carries the magnitudes because the SA1 × SA2 table loses 16.7% of cells to perturbation (§2 suppression rule). SA2s (~10k residents by ABS design) are at the scale of SG subzones / doha zones (adm4); LGAs (~100–400k, Tokyo-ward scale) would be adm3. Unscored: the 2021 Census was taken during the Greater Sydney lockdown — usual home-workers removed at JTW 2011 travel-mode rates (sensible correction; §9 vintage); 1,167,503 special demand (schools, universities, airports, etc.) is a separate layer. Artifact verification PASSED: residents = jobs = 4,098,151 (2,930,648 normal + 1,167,503 special); 12,678 normal points ≈ one per SA1; median nearest-neighbour spacing 239 m, no lattice. Floor: first scored AU map (other AU listings are legacy unscored) — sets the AU floor. Result: weighted 0.828 → very-high.",
+  "provenance": {
+    "method": "reviewed",
+    "submitted_by": "WillBarouch",
+    "reviewed_by": "ahkimn",
+    "date": "2026-11-29"
+  }
+}
