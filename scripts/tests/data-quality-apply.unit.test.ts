@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   applyDataQualityAnswers,
   buildCountryFloorContext,
+  toCountryFloorPeer,
 } from "../lib/data-quality-apply.js";
 import { checkMapDataQuality } from "../lib/data-quality-check.js";
 import type { DataQualityAnswers } from "../lib/data-quality.js";
@@ -138,6 +139,40 @@ test("country floor context: meeting the floor lists peers best-first", () => {
     "  low (0.35)  tw-low",
     `${ID} (high) meets the TW floor (high, set by tw-high).`,
   ]);
+});
+
+test("country floor peer: counts scored same-country maps only", () => {
+  const scored = { tier: "low", weighted_score: 0.41, raw_score: 0.2, rubric_version: 1, provenance: "reviewed" };
+  assert.deepEqual(toCountryFloorPeer("muenchen", { country: "DE", data_quality: scored }, "DE"), {
+    id: "muenchen",
+    tier: "low",
+    weightedScore: 0.41,
+  });
+  assert.equal(toCountryFloorPeer("vienna", { country: "AT", data_quality: scored }, "DE"), null);
+  assert.equal(
+    toCountryFloorPeer("berlin-x", { country: "DE", data_quality: { tier: "unknown", rubric_version: 1 } }, "DE"),
+    null,
+  );
+  assert.equal(toCountryFloorPeer("no-block", { country: "DE" }, "DE"), null);
+  assert.equal(toCountryFloorPeer("muenchen", { country: "DE", data_quality: scored }, ""), null);
+});
+
+test("country floor peer: a deprecated map no longer sets the floor", () => {
+  const deprecated = {
+    country: "DE",
+    data_quality: { tier: "medium", weighted_score: 0.54, raw_score: 0.34, rubric_version: 1, provenance: "reviewed" },
+    deprecation: { since: "2026-11-29T03:25:42.977Z", by_github_id: 19807509 },
+  };
+  assert.equal(toCountryFloorPeer("bremen-lod2", deprecated, "DE"), null);
+
+  const live = { country: "DE", data_quality: { tier: "low", weighted_score: 0.41, raw_score: 0.2, rubric_version: 1, provenance: "reviewed" } };
+  const peers = [
+    toCountryFloorPeer("bremen-lod2", deprecated, "DE"),
+    toCountryFloorPeer("muenchen", live, "DE"),
+  ].filter((peer) => peer !== null);
+  const context = buildCountryFloorContext({ id: "berlin-x", country: "DE", tier: "low" }, peers);
+  assert.equal(context.floorViolation, false);
+  assert.equal(context.lines.at(-1), "berlin-x (low) meets the DE floor (low, set by muenchen).");
 });
 
 test("country floor context: flags a violation below the country's best tier", () => {

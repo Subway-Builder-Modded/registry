@@ -4,8 +4,8 @@ import { readJsonFile } from "../lib/json-utils.js";
 import {
   applyDataQualityAnswers,
   buildCountryFloorContext,
+  toCountryFloorPeer,
   type CountryFloorPeer,
-  type ScoredDataQualityBlock,
 } from "../lib/data-quality-apply.js";
 import { checkMapDataQuality } from "../lib/data-quality-check.js";
 
@@ -35,7 +35,7 @@ function parseArgs(argv: string[]): CliArgs {
   return { ids, reviewer, date };
 }
 
-/** Same-country maps with a scored (non-unknown) manifest block, self excluded. */
+/** Same-country, scored, non-deprecated maps (see toCountryFloorPeer), self excluded. */
 function collectCountryPeers(id: string, country: string): CountryFloorPeer[] {
   if (!country) return [];
   const peers: CountryFloorPeer[] = [];
@@ -44,24 +44,12 @@ function collectCountryPeers(id: string, country: string): CountryFloorPeer[] {
     const manifestPath = resolve(MAPS_DIR, entry.name, "manifest.json");
     if (!existsSync(manifestPath)) continue;
     try {
-      const manifest = readJsonFile<Record<string, unknown>>(manifestPath);
-      if (manifest.country !== country) continue;
-      const block = manifest.data_quality as
-        | Partial<ScoredDataQualityBlock>
-        | undefined;
-      if (
-        !block ||
-        block.tier === undefined ||
-        block.tier === ("unknown" as string) ||
-        typeof block.weighted_score !== "number"
-      ) {
-        continue;
-      }
-      peers.push({
-        id: entry.name,
-        tier: block.tier,
-        weightedScore: block.weighted_score,
-      });
+      const peer = toCountryFloorPeer(
+        entry.name,
+        readJsonFile<Record<string, unknown>>(manifestPath),
+        country,
+      );
+      if (peer) peers.push(peer);
     } catch {
       // Unreadable manifests never block a confirmation; skip.
     }

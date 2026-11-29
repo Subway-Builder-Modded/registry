@@ -117,6 +117,32 @@ function tierRank(tier: DataQualityTier): number {
 }
 
 /**
+ * Reads one map manifest as a quality-floor peer for `country`, or null when
+ * it does not count: another country, no scored (non-unknown) block, or
+ * deprecated. A deprecated listing is retired from the live catalog, so it no
+ * longer demonstrates what the country's data can achieve — counting it would
+ * let a map nobody can install hold the floor above every live pipeline.
+ */
+export function toCountryFloorPeer(
+  id: string,
+  manifest: Record<string, unknown>,
+  country: string,
+): CountryFloorPeer | null {
+  if (!country || manifest.country !== country) return null;
+  if (manifest.deprecation !== undefined) return null;
+  const block = manifest.data_quality as Partial<ScoredDataQualityBlock> | undefined;
+  if (
+    !block ||
+    block.tier === undefined ||
+    block.tier === ("unknown" as string) ||
+    typeof block.weighted_score !== "number"
+  ) {
+    return null;
+  }
+  return { id, tier: block.tier, weightedScore: block.weighted_score };
+}
+
+/**
  * Builds the country quality-floor context shown in the rescore_data
  * confirmation comment: the country's other scored maps ranked best-first,
  * plus an explicit FLOOR VIOLATION line when the newly confirmed tier falls
