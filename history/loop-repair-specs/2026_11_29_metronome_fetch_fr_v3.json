@@ -1,0 +1,429 @@
+{
+  "incident": "metronome-fetch-2026-11-fr",
+  "source": "manual-correction/metronome-fetch-2026-11",
+  "baseline_start": "2026-10-18",
+  "baseline_end": "2026-11-17",
+  "incident_start": "2026-11-18",
+  "incident_end": null,
+  "daily_spurious_cap": 4,
+  "auto_apply": true,
+  "peers": [],
+  "note": "Metronome v3, FR cohort (pierreggt/subwaybuilder-maps-france, custom per-map update JSONs): from the pack's 2026-11-17 release (2.0.1; lyon/paris 2.0.2, marseille 2.1.0, toulouse 2.0.0) every one of the 30 core listings is fetched in the same 2-7 UTC hours on every snapshot day (first counted 2026-11-18), flat at ~160-345 cohort fetches/day for 12 days with no release-wave decay; zero full-pack lockstep hours in the nine days before the release. Not an adoption wave: pack-only maps gained more in 12 days than in their whole prior lifetime (troyes 29 -> +65, limoges 30 -> +65, pau 39 -> +68, guyane 44 -> +73), which no update of the existing install base can produce. Same client as metronome-fetch-2026-09-holdouts: mfn-lasvegas@2.0.0 rides the FR clock (+0.92 per loop hour, detect-metronome 2026-11-28), answering #15487's open question of whether the holdouts loop moved to 2.0.0; jerusalem stays frozen under the holdouts spec. Same mechanism as v2: the client follows the pack's update manifest, so a release moves the loop rather than ending it; incident_end stays open. ADOPTION model as v2 (same three clean yukina pack-refresh peers, max-fraction pooling errs toward attributing less); install_base=adjusted throughout because lyon/marseille/paris-ile-de-france prior versions carry the 2026-08 french-city-code-loop attribution (raw would count those fetches as installs). CAP: daily_spurious_cap=4 is the measured per-listing loop rate rounded down (lockstep-hour fetches per snapshot day across the 30 core: median 4.92, p25 3.67), so flagship organic traffic above the loop rate stays credited. RIDERS: the five FR listings too busy to cluster as core (paris-ile-de-france, eurodistrict-bale, lille, arc-mediterraneen, grand-geneve) and mfn-lasvegas@2.0.0 follow the core loop's own clock, per_cycle = detect-metronome's excess per loop hour rounded down to one decimal; open windows are re-applied daily by the metronome guard.",
+  "targets": [],
+  "adoption_targets": [
+    {
+      "listing_type": "map",
+      "listing_id": "amiens",
+      "version": "2.0.1",
+      "release_start": "2026-11-18",
+      "install_base": "adjusted"
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "angers",
+      "version": "2.0.1",
+      "release_start": "2026-11-18",
+      "install_base": "adjusted"
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "besancon",
+      "version": "2.0.1",
+      "release_start": "2026-11-18",
+      "install_base": "adjusted"
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "brest",
+      "version": "2.0.1",
+      "release_start": "2026-11-18",
+      "install_base": "adjusted"
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "caen",
+      "version": "2.0.1",
+      "release_start": "2026-11-18",
+      "install_base": "adjusted"
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "calais-dunkerque",
+      "version": "2.0.1",
+      "release_start": "2026-11-18",
+      "install_base": "adjusted"
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "corse",
+      "version": "2.0.1",
+      "release_start": "2026-11-18",
+      "install_base": "adjusted"
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "dijon",
+      "version": "2.0.1",
+      "release_start": "2026-11-18",
+      "install_base": "adjusted"
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "guadeloupe",
+      "version": "2.0.1",
+      "release_start": "2026-11-18",
+      "install_base": "adjusted"
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "guyane",
+      "version": "2.0.1",
+      "release_start": "2026-11-18",
+      "install_base": "adjusted"
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "la-rochelle",
+      "version": "2.0.1",
+      "release_start": "2026-11-18",
+      "install_base": "adjusted"
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "le-havre",
+      "version": "2.0.1",
+      "release_start": "2026-11-18",
+      "install_base": "adjusted"
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "le-mans",
+      "version": "2.0.1",
+      "release_start": "2026-11-18",
+      "install_base": "adjusted"
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "limoges",
+      "version": "2.0.1",
+      "release_start": "2026-11-18",
+      "install_base": "adjusted"
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "lyon",
+      "version": "2.0.2",
+      "release_start": "2026-11-18",
+      "install_base": "adjusted"
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "marseille",
+      "version": "2.1.0",
+      "release_start": "2026-11-18",
+      "install_base": "adjusted"
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "martinique",
+      "version": "2.0.1",
+      "release_start": "2026-11-18",
+      "install_base": "adjusted"
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "metz-nancy",
+      "version": "2.0.1",
+      "release_start": "2026-11-18",
+      "install_base": "adjusted"
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "nantes",
+      "version": "2.0.1",
+      "release_start": "2026-11-18",
+      "install_base": "adjusted"
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "orleans",
+      "version": "2.0.1",
+      "release_start": "2026-11-18",
+      "install_base": "adjusted"
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "pau",
+      "version": "2.0.1",
+      "release_start": "2026-11-18",
+      "install_base": "adjusted"
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "pays-basque",
+      "version": "2.0.1",
+      "release_start": "2026-11-18",
+      "install_base": "adjusted"
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "reims",
+      "version": "2.0.1",
+      "release_start": "2026-11-18",
+      "install_base": "adjusted"
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "rennes",
+      "version": "2.0.1",
+      "release_start": "2026-11-18",
+      "install_base": "adjusted"
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "reunion",
+      "version": "2.0.1",
+      "release_start": "2026-11-18",
+      "install_base": "adjusted"
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "rouen",
+      "version": "2.0.1",
+      "release_start": "2026-11-18",
+      "install_base": "adjusted"
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "strasbourg",
+      "version": "2.0.1",
+      "release_start": "2026-11-18",
+      "install_base": "adjusted"
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "toulouse",
+      "version": "2.0.0",
+      "release_start": "2026-11-18",
+      "install_base": "adjusted"
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "tours",
+      "version": "2.0.1",
+      "release_start": "2026-11-18",
+      "install_base": "adjusted"
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "troyes",
+      "version": "2.0.1",
+      "release_start": "2026-11-18",
+      "install_base": "adjusted"
+    }
+  ],
+  "adoption_peers": [
+    {
+      "listing_type": "map",
+      "listing_id": "yukina-cz-brno",
+      "version": "0.4.1",
+      "release_start": "2026-07-26",
+      "note": "clean pack-refresh adoption curve; prior-version base ~425"
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "yukina-asahikawa",
+      "version": "0.2.2",
+      "release_start": "2026-08-14",
+      "note": "clean pack-refresh adoption curve; prior-version base ~239"
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "yukina-bydgoszcz-torun",
+      "version": "0.5.0",
+      "release_start": "2026-08-15",
+      "note": "clean pack-refresh adoption curve; prior-version base ~222"
+    }
+  ],
+  "rider_loop": {
+    "core": [
+      {
+        "listing_type": "map",
+        "listing_id": "amiens"
+      },
+      {
+        "listing_type": "map",
+        "listing_id": "angers"
+      },
+      {
+        "listing_type": "map",
+        "listing_id": "besancon"
+      },
+      {
+        "listing_type": "map",
+        "listing_id": "brest"
+      },
+      {
+        "listing_type": "map",
+        "listing_id": "caen"
+      },
+      {
+        "listing_type": "map",
+        "listing_id": "calais-dunkerque"
+      },
+      {
+        "listing_type": "map",
+        "listing_id": "corse"
+      },
+      {
+        "listing_type": "map",
+        "listing_id": "dijon"
+      },
+      {
+        "listing_type": "map",
+        "listing_id": "guadeloupe"
+      },
+      {
+        "listing_type": "map",
+        "listing_id": "guyane"
+      },
+      {
+        "listing_type": "map",
+        "listing_id": "la-rochelle"
+      },
+      {
+        "listing_type": "map",
+        "listing_id": "le-havre"
+      },
+      {
+        "listing_type": "map",
+        "listing_id": "le-mans"
+      },
+      {
+        "listing_type": "map",
+        "listing_id": "limoges"
+      },
+      {
+        "listing_type": "map",
+        "listing_id": "lyon"
+      },
+      {
+        "listing_type": "map",
+        "listing_id": "marseille"
+      },
+      {
+        "listing_type": "map",
+        "listing_id": "martinique"
+      },
+      {
+        "listing_type": "map",
+        "listing_id": "metz-nancy"
+      },
+      {
+        "listing_type": "map",
+        "listing_id": "nantes"
+      },
+      {
+        "listing_type": "map",
+        "listing_id": "orleans"
+      },
+      {
+        "listing_type": "map",
+        "listing_id": "pau"
+      },
+      {
+        "listing_type": "map",
+        "listing_id": "pays-basque"
+      },
+      {
+        "listing_type": "map",
+        "listing_id": "reims"
+      },
+      {
+        "listing_type": "map",
+        "listing_id": "rennes"
+      },
+      {
+        "listing_type": "map",
+        "listing_id": "reunion"
+      },
+      {
+        "listing_type": "map",
+        "listing_id": "rouen"
+      },
+      {
+        "listing_type": "map",
+        "listing_id": "strasbourg"
+      },
+      {
+        "listing_type": "map",
+        "listing_id": "toulouse"
+      },
+      {
+        "listing_type": "map",
+        "listing_id": "tours"
+      },
+      {
+        "listing_type": "map",
+        "listing_id": "troyes"
+      }
+    ],
+    "note": "The 30 FR listings detect-metronome classes as core (2026-11-28 report); their shared lockstep hours are the loop clock for rider_targets and the guard's silent-day gating."
+  },
+  "rider_targets": [
+    {
+      "listing_type": "map",
+      "listing_id": "paris-ile-de-france",
+      "version": "2.0.2",
+      "start": "2026-11-18",
+      "end": null,
+      "note": "measured +1.26 fetches per loop hour (detect-metronome, 14-day window to 2026-11-28)",
+      "per_cycle": 1.2
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "eurodistrict-bale",
+      "version": "2.0.1",
+      "start": "2026-11-18",
+      "end": null,
+      "note": "measured +1.78 fetches per loop hour (detect-metronome, 14-day window to 2026-11-28)",
+      "per_cycle": 1.7
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "lille",
+      "version": "2.0.1",
+      "start": "2026-11-18",
+      "end": null,
+      "note": "measured +1.57 fetches per loop hour (detect-metronome, 14-day window to 2026-11-28)",
+      "per_cycle": 1.5
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "arc-mediterraneen",
+      "version": "2.0.1",
+      "start": "2026-11-18",
+      "end": null,
+      "note": "measured +1.42 fetches per loop hour (detect-metronome, 14-day window to 2026-11-28)",
+      "per_cycle": 1.4
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "grand-geneve",
+      "version": "2.0.1",
+      "start": "2026-11-18",
+      "end": null,
+      "note": "measured +1.84 fetches per loop hour (detect-metronome, 14-day window to 2026-11-28)",
+      "per_cycle": 1.8
+    },
+    {
+      "listing_type": "map",
+      "listing_id": "mfn-lasvegas",
+      "version": "2.0.0",
+      "start": "2026-11-18",
+      "end": null,
+      "note": "measured +0.92 fetches per loop hour (detect-metronome, 14-day window to 2026-11-28); the holdouts client's re-listed version, riding the FR clock",
+      "per_cycle": 0.9
+    }
+  ]
+}
