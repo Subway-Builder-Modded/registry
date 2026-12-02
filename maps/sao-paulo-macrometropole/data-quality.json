@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "id": "sao-paulo-macrometropole",
+  "answers": {
+    "workplace_count": "registered_self_declared",
+    "workplace_granularity": "adm3",
+    "workplace_resolution": "ml_hybrid_footprints",
+    "workplace_intensity": "binary_split",
+    "resident_count": "total_population",
+    "resident_granularity": "adm5",
+    "resident_resolution": "mesh_125_or_adm5",
+    "resident_intensity": "measured_per_unit",
+    "od_metric": "synthetic_measured_marginals",
+    "od_granularity": null
+  },
+  "notes": "Pipeline: open-source Python generator (https://github.com/venturajpo/saopaulo-subway-builder). Map area: São Paulo Macrometropolis bbox (-47.62,-24.06,-45.75,-22.70), 29.3 M residents in ~170 municipalities.\n\nRESIDENTS — IBGE 2022 Census, \"Agregados por Setores Censitários\" (variable V0001, total resident population) for every census tract (setor censitário) in the map. Each tract becomes a point at its point-on-surface and tracts are then merged into a 600 m grid of demand points (rendering density only). No suppression issue: V0001 is published for every populated tract and the sum matches the official totals exactly (city of São Paulo: 11,451,999). This is TOTAL population, not employed residents; commuters are a uniform 50% of residents everywhere (no per-area employment rate).\n\nJOBS — Municipal magnitude: IBGE CEMPRE 2021 (Cadastro Central de Empresas), \"pessoal ocupado total\" per municipality, SIDRA table 6450. CEMPRE counts employment at each establishment (unidade local) as registered, so it is a business register, not a place-of-work census. Municipalities cut by the map edge get their total × the share of their CNEFE work addresses inside the map.\nPlacement inside each municipality: IBGE CNEFE 2022 (national address register from the 2022 Census), all non-residential addresses (species 2 collective dwelling, 3 agricultural, 4 education, 5 health, 6 other purposes — commerce/services/industry, 8 religious). Each address is linked to the nearest OpenStreetMap building within ~30 m; a building's job weight = footprint × floors × (share of non-residential CNEFE addresses in that building). Addresses with no building get a fixed floor area by CNEFE species (education 1500 m², health 800 m², other 150 m²…). Weights are then scaled so each municipality sums to its CEMPRE total. So placement is a home/workplace split by size, with no activity-type densities.\n\nFLOWS — No origin-destination data used (the Metrô OD survey was not used). Doubly-constrained gravity model (Furness balancing) between 2.5 km zones: origin totals = residents × 50% (derived from census total population, not measured employed residents), destination totals = CEMPRE-anchored job weights rescaled to the same commuter total. Impedance = car travel time on the OSM road network (tertiary and above, São Paulo peak-hour speeds), with the decay parameter calibrated to a 35-minute mean commute.\n\nSPECIAL DEMAND (unscored) — Airports GRU, CGH, VCP and Campo de Marte: one point per OSM passenger terminal, 1,700 daily trips per million annual passengers (approximate 2024 passenger figures: 44 M, 23 M, 12 M, 0.5 M), with weak distance decay.\n\nVintages: residents 2022, addresses 2022, jobs 2021, OSM December 2026.",
+  "sources": [
+    "https://ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Setores_Censitarios/malha_com_atributos/setores/gpkg/UF/SP/SP_setores_CD2022.gpkg",
+    "https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/35_SP/",
+    "https://sidra.ibge.gov.br/tabela/6450",
+    "https://download.geofabrik.de/south-america/brazil/sudeste-latest.osm.pbf"
+  ],
+  "provenance": {
+    "method": "self-reported",
+    "submitted_by": "venturajpo",
+    "reviewed_by": null,
+    "date": "2026-12-02"
+  }
+}
