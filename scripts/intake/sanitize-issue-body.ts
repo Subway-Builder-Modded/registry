@@ -1,6 +1,10 @@
 import { appendFileSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { extractTemplateLabels, sanitizeIssueBody } from "../lib/issue-body-sanitizer.js";
+import {
+  extractCheckboxLabels,
+  extractTemplateLabels,
+  sanitizeIssueBody,
+} from "../lib/issue-body-sanitizer.js";
 
 const REPO_ROOT = resolve(import.meta.dirname, "..", "..");
 
@@ -19,7 +23,14 @@ if (labels.size === 0) {
   process.exit(1);
 }
 
-const { body, demoted } = sanitizeIssueBody(rawBody, labels);
+const { body, demoted, escaped } = sanitizeIssueBody(
+  rawBody,
+  labels,
+  extractCheckboxLabels(templateYaml),
+);
+if (escaped > 0) {
+  console.log(`Escaped ${escaped} free-text "- [" line(s) that would have parsed as checkboxes.`);
+}
 
 if (demoted.length === 0) {
   console.log("Issue body is clean — no stray h3 headings.");

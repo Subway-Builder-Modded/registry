@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import YAML from "yaml";
-import { extractTemplateLabels, sanitizeIssueBody } from "../lib/issue-body-sanitizer.js";
+import { extractCheckboxLabels, extractTemplateLabels, sanitizeIssueBody } from "../lib/issue-body-sanitizer.js";
 
 const TEMPLATE = `
 name: "[Update Map]"
@@ -147,4 +147,35 @@ test("bare ### line with no title is demoted", () => {
   const body = "### Description\n\n###\ntext\n";
   const { body: sanitized } = sanitizeIssueBody(body, labels);
   assert.ok(sanitized.includes("\n####\n"));
+});
+
+test("free-text paragraphs starting with '- [' are escaped, checkbox fields are not (us-generic #16616)", () => {
+  const template = [
+    "body:",
+    "  - type: textarea",
+    "    attributes:",
+    "      label: Description",
+    "  - type: checkboxes",
+    "    attributes:",
+    "      label: Tags",
+  ].join("\n");
+  const body = [
+    "### Description",
+    "",
+    "- `diesel`: BiLevel cars",
+    "",
+    "- [BETA only feature] `tram`: People Mover",
+    "",
+    "### Tags",
+    "",
+    "- [ ] cosmetic",
+    "- [X] trains",
+  ].join("\r\n");
+  const { body: sanitized, escaped } = sanitizeIssueBody(
+    body,
+    extractTemplateLabels(template),
+    extractCheckboxLabels(template),
+  );
+  assert.equal(escaped, 1);
+  assert.equal(sanitized, body.replace("- [BETA", "-  [BETA"));
 });

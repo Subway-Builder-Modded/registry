@@ -11,6 +11,11 @@
  * The fix is lossless: before parsing, demote any h3 line whose title is NOT
  * one of the template's field labels to an h4 (`#### ...`). Known field
  * headings are left untouched, so parsing is unchanged for well-formed bodies.
+ *
+ * The parser also reads any paragraph starting with `- [` as a checkbox list,
+ * turning a free-text field into a nested array (us-generic, #16616:
+ * `- [BETA only feature] ...`). Outside checkbox fields, such a line gets a
+ * second space after the dash, which renders identically in markdown.
  */
 
 import YAML from "yaml";
@@ -48,6 +53,29 @@ export interface SanitizedIssueBody {
   body: string;
   /** Titles of the h3 lines that were demoted to h4. */
   demoted: string[];
+  /** Number of free-text `- [` lines that would have parsed as checkboxes. */
+  escaped: number;
+}
+
+/** Labels of the template's checkbox fields, whose `- [` lines must be kept. */
+export function extractCheckboxLabels(templateYaml: string): Set<string> {
+  const body = (YAML.parse(templateYaml) as { body?: unknown }).body;
+  const labels = new Set<string>();
+  if (!Array.isArray(body)) return labels;
+  for (const field of body as Array<{ type?: string; attributes?: { label?: string } }>) {
+    if (field.type === "checkboxes" && field.attributes?.label) {
+      labels.add(field.attributes.label.trim());
+    }
+  }
+  return labels;
+}
+
+/** True when the parser's blank-line split would start a paragraph at `index`. */
+function startsParagraph(lines: readonly string[], index: number): boolean {
+  for (let i = index - 1; i >= 0 && lines[i].trim() === ""; i--) {
+    if (lines[i].replace(/\r$/, "") === "") return true;
+  }
+  return false;
 }
 
 /**
@@ -58,13 +86,27 @@ export interface SanitizedIssueBody {
 export function sanitizeIssueBody(
   body: string,
   labels: ReadonlySet<string>,
+  checkboxLabels: ReadonlySet<string> = new Set(),
 ): SanitizedIssueBody {
   const demoted: string[] = [];
-  const lines = body.split("\n").map((line) => {
-    const match = line.match(H3_LINE);
-    if (!match || labels.has(match[1])) return line;
-    demoted.push(match[1]);
-    return `#${line}`;
+  let escaped = 0;
+  let inCheckboxField = false;
+  const source = body.split("\n");
+  const lines = source.map((line, index) => {
+    const match = line.replace(/\r$/, "").match(H3_LINE);
+    if (match) {
+      if (labels.has(match[1])) {
+        inCheckboxField = checkboxLabels.has(match[1]);
+        return line;
+      }
+      demoted.push(match[1]);
+      return `#${line}`;
+    }
+    if (!inCheckboxField && line.trimStart().startsWith("- [") && startsParagraph(source, index)) {
+      escaped++;
+      return line.replace("- [", "-  [");
+    }
+    return line;
   });
-  return { body: lines.join("\n"), demoted };
+  return { body: lines.join("\n"), demoted, escaped };
 }

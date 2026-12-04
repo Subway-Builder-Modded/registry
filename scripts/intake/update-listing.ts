@@ -4,6 +4,7 @@ import {
   parseGalleryImages,
   resolveGalleryUrls,
   downloadGalleryImages,
+  formatGalleryError,
 } from "../lib/gallery.js";
 import {
   type MapManifest,
@@ -184,7 +185,12 @@ async function main() {
   if (galleryUrls.length > 0) {
     const galleryDir = resolve(REPO_ROOT, dir, id, "gallery");
     const resolvedUrls = await resolveGalleryUrls(galleryUrls);
-    manifest.gallery = await downloadGalleryImages(resolvedUrls, galleryDir);
+    try {
+      manifest.gallery = await downloadGalleryImages(resolvedUrls, galleryDir);
+    } catch (error) {
+      writeFileSync(resolve(REPO_ROOT, "scripts", "validation-error.md"), formatGalleryError(error));
+      throw error;
+    }
   }
 
   assertValidRegistryManifest(

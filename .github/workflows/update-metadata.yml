@@ -95,6 +95,7 @@ jobs:
         env:
           LISTING_TYPE: mod
           ISSUE_JSON: ${{ steps.parser.outputs.jsonString }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: pnpm --dir scripts run update-listing
 
@@ -280,6 +281,7 @@ jobs:
         env:
           LISTING_TYPE: map
           ISSUE_JSON: ${{ steps.parser.outputs.jsonString }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: pnpm --dir scripts run update-listing
 

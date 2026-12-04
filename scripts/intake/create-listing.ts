@@ -5,6 +5,7 @@ import {
   parseGalleryImages,
   resolveGalleryUrls,
   downloadGalleryImages,
+  formatGalleryError,
 } from "../lib/gallery.js";
 import {
   combineMapTags,
@@ -183,7 +184,10 @@ async function main() {
     typeof data.gallery === "string" ? data.gallery : undefined,
   );
   const resolvedUrls = await resolveGalleryUrls(imageUrls);
-  const galleryPaths = await downloadGalleryImages(resolvedUrls, galleryDir);
+  const galleryPaths = await downloadGalleryImages(resolvedUrls, galleryDir).catch((error) => {
+    writeFileSync(resolve(REPO_ROOT, "scripts", "validation-error.md"), formatGalleryError(error));
+    throw error;
+  });
 
   const rawTags = parseTags(data.tags);
   const mapData = manifestType === "map" ? await buildMapManifestData(data) : undefined;
