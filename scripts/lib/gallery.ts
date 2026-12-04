@@ -132,23 +132,22 @@ export async function resolveGalleryUrls(
 /**
  * Download gallery images to disk.
  *
- * Skips SVG images (likely badges)
+ * Skips SVG images (likely badges). All-or-nothing: if any image cannot be
+ * fetched or decoded, or none is left to save, throws without writing, so a
+ * dead link never silently shrinks or empties a listing's gallery.
  */
 export async function downloadGalleryImages(
   urls: string[],
   galleryDir: string
 ): Promise<string[]> {
-  mkdirSync(galleryDir, { recursive: true });
-  const paths: string[] = [];
-  let screenshotIndex = 1;
+  const images: Buffer[] = [];
+  const failures: string[] = [];
 
   for (let i = 0; i < urls.length; i++) {
-    const url = urls[i];
-
     try {
-      const response = await fetch(url);
+      const response = await fetch(urls[i]);
       if (!response.ok) {
-        console.warn(`Failed to download image ${i + 1}: ${response.status}`);
+        failures.push(`image ${i + 1}: HTTP ${response.status}`);
         continue;
       }
 
@@ -167,14 +166,29 @@ export async function downloadGalleryImages(
       // Transcode all gallery screenshots to WebP to keep the registry (and the
       // Railyard app's clone) small. The app has rendered image/webp since its
       // first release, so WebP gallery paths are safe for every shipped version.
-      const webp = await sharp(buffer).webp({ quality: GALLERY_WEBP_QUALITY }).toBuffer();
-      const filename = `screenshot${screenshotIndex}.webp`;
-      writeFileSync(resolve(galleryDir, filename), webp);
-      paths.push(`gallery/${filename}`);
-      screenshotIndex++;
+      images.push(await sharp(buffer).webp({ quality: GALLERY_WEBP_QUALITY }).toBuffer());
     } catch (err) {
-      console.warn(`Failed to download image ${i + 1}: ${err}`);
+      failures.push(`image ${i + 1}: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
-  return paths;
+
+  if (failures.length > 0) {
+    throw new Error(`Could not download gallery images (${failures.join("; ")})`);
+  }
+  if (urls.length > 0 && images.length === 0) {
+    throw new Error("No usable gallery images (SVG files are not accepted)");
+  }
+
+  mkdirSync(galleryDir, { recursive: true });
+  return images.map((webp, index) => {
+    const filename = `screenshot${index + 1}.webp`;
+    writeFileSync(resolve(galleryDir, filename), webp);
+    return `gallery/${filename}`;
+  });
+}
+
+/** Issue-comment text for a gallery that could not be downloaded. */
+export function formatGalleryError(error: unknown): string {
+  const message = error instanceof Error ? error.message : String(error);
+  return `Validation failed with the following errors:\n\n- **gallery**: ${message}. Re-upload the images in your issue.`;
 }
