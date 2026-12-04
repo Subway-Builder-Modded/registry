@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "rise-and-run",
+  "name": "Rise & Run",
+  "author": "YellowAquarium",
+  "github_id": 154323272,
+  "description": "# Rise & Run\n\nRaise, lower or slope a stretch of existing track, live in game. Track either side of the stretch is ramped to meet it, at one constant grade that spills over into the next segments until it fits the grade limit.\n\nOpen it with the trending-up button in the top toolbar.\n\n## Using it\n1. **Select by**\n   - **Track:** pick a start and an end on one track (click near a joint between segments). With **Include parallel tracks** on, tracks of the same type running alongside (within 30 m) are edited too.\n   - **Stations:** pick two stations; every track running between them is edited, including both stations.\n2. **Edit**\n   - **One height:** the whole stretch goes to one height.\n   - **Slope start to end:** a height at each end with a constant slope between. In station mode both stations stay flat at their own end heights.\n3. Optionally set **Max grade (%)**. The track type's own limit (`maxSlopePercentage`) always applies; your value can only be stricter.\n4. Press **Preview**. The stretch is highlighted cyan and the ramps orange; warnings show as red dots and in the panel.\n5. Press **Apply**. If there are warnings, Apply stays greyed out until you tick **Apply anyway**. **Undo** reverts the last edit.\n\nThe panel grows with its content, up to 900 px or the bottom of the screen. Apply, Undo and the Apply anyway box sit in a footer that is always visible; when the results do not fit, a \"More below\" marker shows that the list scrolls.\n\nWhile picking, clicks on the map go to this mod only, so they never draw track or open panels. Press Esc to cancel a pick.\n\n## How ramps work\nEvery track leaving the edited stretch gets a ramp. The ramp takes the next segment; if reaching that segment's far end would be steeper than the limit, it takes the next one too, and so on. The whole ramp then gets one constant grade from the new height to the existing height at its far end. Example: 8 m of change with a 3% limit does not fit on a 200 m segment, so the ramp also takes the following 600 m segment, and all 800 m run at 1%.\n\n## Checks\n- **Too steep inside the stretch:** refused; change the heights or pick a longer stretch.\n- **Junctions and track ends:** a ramp stops at a junction or the end of the track and warns if it is still steeper than the limit there.\n- **Stations:** stations that are flat stay flat unless you accept the warning; stations that are already sloped can be re-sloped freely.\n- **Loops:** a ramp that runs back into the stretch leaves that side unchanged and warns.\n\n## Notes\n- Heights are in metres, the unit the game stores, even when the game shows feet.\n- After an edit the mod refreshes the game: it renews the affected track types so the grade speed limits are worked out again, then hands the track list back to the game so speeds, stations and the simulation update. Nothing is built or charged.\n- The game's own Undo does not cover these edits; use the Undo in the panel.\n- Tested against Subway Builder 1.8.4.\n- The game sizes floating panels itself and offers mods no way to resize them, so the mod sets the height of the panel's box directly. You can still make the panel taller by dragging its edge; it will not shrink below its content. The size shown in the panel header is the game's own number and does not follow these changes.\n- `PICK_RADIUS_PX`, `PARALLEL_MAX_M`, `PARALLEL_MAX_ANGLE`, `PARALLEL_SAME_TYPE`, `MAX_RAMP_M`, `PANEL_MAX_HEIGHT` and `BUTTON_ICON` at the top of `index.js` change the pick distance, the parallel track search, the longest ramp, the tallest the panel grows and the button icon.",
+  "tags": [
+    "gameplay",
+    "qol",
+    "stations",
+    "tracks"
+  ],
+  "gallery": [
+    "gallery/screenshot1.webp"
+  ],
+  "is_test": false,
+  "source": "https://github.com/YellowAquarium/rise-and-run",
+  "update": {
+    "type": "github",
+    "repo": "YellowAquarium/rise-and-run"
+  }
+}
