@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-07T04:01:05.131Z",
+  "generated_at": "2026-12-07T08:00:59.733Z",
   "listings": {
     "aachen": {
       "has_complete_version": true,
@@ -20376,6 +20376,75 @@
           "fingerprint": "rules:v6:sha256:2e84829851cbd28a0f0ec8953f45081dbcd6fcbb19f980f184d6a59316c27f96",
           "checked_at": "2026-07-15T05:04:04.043Z",
           "released_at": "2026-07-15T00:00:00.000Z"
+        }
+      }
+    },
+    "mfn-eug": {
+      "has_complete_version": true,
+      "latest_semver_version": "1.0.0",
+      "latest_semver_complete": true,
+      "complete_versions": [
+        "1.0.0"
+      ],
+      "incomplete_versions": [],
+      "last_updated": 1794744502,
+      "versions": {
+        "1.0.0": {
+          "is_complete": true,
+          "errors": [],
+          "required_checks": {
+            "config_json": true,
+            "demand_data": true,
+            "demand_point_spacing": true,
+            "demand_phantom_points": true,
+            "demand_residents_match": true,
+            "demand_pop_size": true,
+            "buildings_index": true,
+            "roads_geojson": true,
+            "runways_taxiways_geojson": true,
+            "city_pmtiles": true,
+            "config_version_matches_tag": true
+          },
+          "matched_files": {
+            "config_json": "config.json",
+            "demand_data": "demand_data.json",
+            "demand_point_spacing": "demand_data.json",
+            "demand_phantom_points": "demand_data.json",
+            "demand_residents_match": "demand_data.json",
+            "demand_pop_size": "demand_data.json",
+            "buildings_index": "buildings_index.json",
+            "buildings_index_json": "buildings_index.json",
+            "buildings_index_bin": "buildings_index.bin",
+            "roads_geojson": "roads.geojson",
+            "runways_taxiways_geojson": "runways_taxiways.geojson",
+            "city_pmtiles": "EUG.pmtiles",
+            "config_version_matches_tag": "config.json"
+          },
+          "release_size": 521.32,
+          "file_sizes": {
+            "EUG.pmtiles": 191.23,
+            "EUG_foundations.pmtiles": 90.36,
+            "buildings_index.bin": 226.62,
+            "buildings_index.bin.gz": 70.79,
+            "buildings_index.json": 312.4,
+            "config.json": 0,
+            "demand_data.json": 19.49,
+            "ocean_depth_index.json.gz": 17.84,
+            "ocean_foundations.geojson": 234.95,
+            "roads.geojson": 59.66,
+            "runways_taxiways.geojson": 1.48
+          },
+          "game_version": ">=1.7.0",
+          "source": {
+            "update_type": "github",
+            "repo": "crumpetime/sb-maps-eug",
+            "tag": "1.0.0",
+            "asset_name": "EUG.zip",
+            "download_url": "https://github.com/crumpetime/sb-maps-eug/releases/download/1.0.0/EUG.zip"
+          },
+          "fingerprint": "rules:v6:github:crumpetime/sb-maps-eug:1.0.0:EUG.zip",
+          "checked_at": "2026-12-07T08:00:59.733Z",
+          "released_at": "2026-11-15T12:08:22.000Z"
         }
       }
     },
