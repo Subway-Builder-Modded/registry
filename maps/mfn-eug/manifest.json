@@ -23,10 +23,10 @@
   },
   "city_code": "EUG",
   "country": "US",
-  "population": 1649146,
-  "residents_total": 1649146,
-  "points_count": 5854,
-  "population_count": 108018,
+  "population": 1701102,
+  "residents_total": 1701102,
+  "points_count": 5934,
+  "population_count": 114392,
   "initial_view_state": {
     "latitude": 44.940453,
     "longitude": -123.032099,
@@ -50,11 +50,101 @@
     "schools",
     "universities"
   ],
-  "file_sizes": {},
+  "file_sizes": {
+    "EUG.pmtiles": 191.23,
+    "EUG_foundations.pmtiles": 90.36,
+    "buildings_index.bin": 226.62,
+    "buildings_index.bin.gz": 70.79,
+    "buildings_index.json": 312.4,
+    "config.json": 0,
+    "demand_data.json": 19.49,
+    "ocean_depth_index.json.gz": 17.84,
+    "ocean_foundations.geojson": 234.95,
+    "roads.geojson": 59.66,
+    "runways_taxiways.geojson": 1.48
+  },
   "included_cities": [
     "Portland",
     "Eugene",
     "Salem",
     "Corvallis"
-  ]
+  ],
+  "grid_statistics": {
+    "residentWeightedNearestNeighborKm": {
+      "p10": 0.34071719400982203,
+      "p25": 0.48379221010634343,
+      "p50": 0.6686637814209501,
+      "p75": 0.9415162219994778,
+      "p90": 1.3929703201053416,
+      "mean": 0.779083465221172
+    },
+    "workerWeightedNearestNeighborKm": {
+      "p10": 0.18489367800583367,
+      "p25": 0.2872950168706657,
+      "p50": 0.42114188309686146,
+      "p75": 0.6128087044703954,
+      "p90": 0.8941690322763826,
+      "mean": 0.5121635257625773
+    },
+    "commuteDistanceKm": {
+      "p10": 6128,
+      "p25": 12914,
+      "p50": 25982,
+      "p75": 50486,
+      "p90": 98425,
+      "mean": 41246.22216588572
+    },
+    "residentCellDensity": {
+      "p10": 12,
+      "p25": 30,
+      "p50": 101,
+      "p75": 533,
+      "p90": 1066,
+      "mean": 363.81732620320855
+    },
+    "workerCellDensity": {
+      "p10": 7,
+      "p25": 21,
+      "p50": 126,
+      "p75": 370,
+      "p90": 963,
+      "mean": 423.8965860951906
+    },
+    "detail": {
+      "radiusKm": 0.5306621562409432,
+      "expectedPointSpacingKm": 0.9005110334330622,
+      "normalizedRadius": 0.589290010382076,
+      "activityPerPoint": 286.670374115268,
+      "playableAreaKm2": 17284,
+      "playableAreaPerPointKm2": 2.912706437478935,
+      "playableCatchmentRadiusKm": 0.9628827834169195,
+      "localityScore": 0.448378546388787,
+      "deaggregationScore": 0.0740440437292917,
+      "score": 0.1822080149062812
+    },
+    "polycentrism": {
+      "activity": {
+        "score": 0,
+        "continuousScore": 0.9117984305351967,
+        "detectedCenterCount": 1,
+        "effectiveCenterCount": 1,
+        "largestCenterShare": 1,
+        "bandwidthKm": 1.3,
+        "reliabilityScore": 1,
+        "supportLevel": "high",
+        "usedFallback": false,
+        "topCenters": [
+          {
+            "longitude": -122.75877859466547,
+            "latitude": 45.29758991342538,
+            "massShare": 1,
+            "assignedMass": 3402204,
+            "assignedPointCount": 5934,
+            "prominenceRatio": 1
+          }
+        ]
+      }
+    }
+  },
+  "last_updated": 1794744502
 }
