@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "greater-area-of-berlin",
+  "answers": {
+    "workplace_count": "physical_measured",
+    "workplace_granularity": "adm3",
+    "workplace_resolution": "ml_hybrid_footprints",
+    "workplace_intensity": "fine_types_generic",
+    "resident_count": "total_population",
+    "resident_granularity": "mesh_250",
+    "resident_resolution": "mesh_125_or_adm5",
+    "resident_intensity": "measured_per_unit",
+    "od_metric": "full_matrix",
+    "od_granularity": "adm3"
+  },
+  "notes": "Re-submission of #16229 — Completely rebuilt demand pipeline (`v2.0.0`) following the reviewer's upgrade path using the Zensus 2022 100m grid, Bundesagentur für Arbeit (BA) municipal workplace employment counts (June 2025), and BA municipality-to-municipality commuter matrices (June 2025).\n\n1. Residents (`5,798,093` total; `3,593,357` in Berlin; `93,760` in Cottbus):\n- Source: Official German Zensus 2022 100m population grid (*Bevölkerungszahl im 100m-Gitter*, Destatis), spatially joined to official VG250 municipal boundaries (*BKG*, 293 municipalities within the map extent).\n- Placement & Grain: Inhabited 100m grid cells (total population) are aggregated uniformly across the entire map using population-weighted centroids into `450m` settlement blocks in urban municipalities (`>= 10,000` residents) and `850m` blocks in rural municipalities (`18,513` dedicated residential nodes total, `residents > 0, jobs = 0`). Small-cell rounding/suppression in the Zensus 100m grid (<3 persons) is preserved as published without synthetic inflation.\n\n2. Workplaces (`2,477,489` total jobs):\n- Source: Official Bundesagentur für Arbeit (BA) municipal employment statistics (*Sozialversicherungspflichtig Beschäftigte am Arbeitsort*, June 2025), reported by actual place of work per municipality (8-digit AGS).\n- Placement & Spatial Separation: Workplace counts are completely independent of residential population and placed on `903` spatially separated employment nodes (`jobs > 0, residents = 0`). Within each municipality, official job totals are allocated across `14,542` area-weighted OpenStreetMap employment polygons (`commercial`, `industrial`, `retail`, `university`, and `hospital` features from Geofabrik).\n\n3. Origin-Destination Flows (`5,798,093` scaled total population across `190,575+` O/D pairs; `2,129,737` employed commuters):\n- Source: Official BA municipality-to-municipality commuter matrices (*Pendlerverflechtungen der sozialversicherungspflichtig Beschäftigten nach Gemeinden*, June 2025) covering Berlin, Brandenburg, and Saxony-Anhalt, combined with measured BA intra-municipal totals (*\"Wohnort gleich Arbeitsort\"*).\n- Disaggregation & Scaling: Inter-municipal flows (<10 commuters suppressed by BA privacy rules) and intra-municipal totals are disaggregated from municipal totals onto sub-municipal `RES` and `JOB` nodes via a distance-damped gravity model (`d^-0.85` inter-municipal, `d^-1.05` intra-municipal) and proportionally scaled per residential node so `sum(pops.size) == sum(points.residents)` (`delta = 0`), with individual `pop` sizes capped at `<= 200`.",
+  "sources": [
+    "- Zensus 2022 100m Grid (Destatis): https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Bevoelkerung/Zensus2022/_publikationen.html",
+    "- VG250 Municipal Boundaries (BKG): https://gdz.bkg.bund.de/index.php/default/verwaltungsgebiete-1-250-000-stand-01-01-vg250-01-01.html",
+    "- BA Municipal Employment Data (June 2025): https://statistik.arbeitsagentur.de/DE/Navigation/Statistiken/Fachstatistiken/Beschaeftigung/Beschaeftigung-Nav.html",
+    "- BA Municipal Commuter Matrices (June 2025): https://statistik.arbeitsagentur.de/DE/Navigation/Statistiken/Interaktive-Statistiken/Pendler/Pendler-Nav.html",
+    "- OpenStreetMap Employment Polygons (Geofabrik): https://download.geofabrik.de/europe/germany.html"
+  ],
+  "provenance": {
+    "method": "self-reported",
+    "submitted_by": "nurisoleil",
+    "reviewed_by": null,
+    "date": "2026-12-03"
+  }
+}
