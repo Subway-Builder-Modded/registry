@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "id": "netherlands",
+  "answers": {
+    "workplace_count": "registered_self_declared",
+    "workplace_granularity": "adm3",
+    "workplace_resolution": "ml_hybrid_footprints",
+    "workplace_intensity": "binary_split",
+    "resident_count": "total_population",
+    "resident_granularity": "mesh_250",
+    "resident_resolution": "exact_footprints",
+    "resident_intensity": "fine_types_calibrated",
+    "od_metric": "full_matrix",
+    "od_granularity": "adm3"
+  },
+  "notes": "Residents: CBS Vierkantstatistieken 100m population grid (aantal_inwoners, 2024) disaggregated onto BAG (Basisregistratie Adressen en Gebouwen) residential address points (verblijfsobjecten tagged woonfunctie), weighted by real per-building dwelling-unit counts (number of verblijfsobjecten sharing the same pand ID) — not an assumption, a structural count from the registry itself. 98.9% of grid population placed (17,126,920 / 17,314,380).\n\nJobs: LISA (Landelijk Informatiesysteem van Arbeidsplaatsen), the Dutch national employment register, gemeente-level totals (the finest granularity available in its open tier — full address-level establishment data exists but is not open/free) disaggregated onto BAG non-residential verblijfsobjecten, weighted by floor area. 100% conservation (9,952,330 / 9,952,330 jobs placed) after fixing a gemeente name-matching mismatch (CBS disambiguation suffixes like \"(gemeente)\" not present in LISA's plain names).\n\nCommute flows: CBS StatLine dataset 85481NED (\"Werknemersbanen en reisafstand; woon- en werkregio\"), a real gemeente-to-gemeente jobs-by-residence/work-region matrix, data through Dec 2025 (superseded the discontinued 83628NED which only ran to 2020). 342/342 gemeenten matched on both sides, 8,527,400 of 8,840,300 total flow volume kept.\n\nAll trips routed with real OSRM driving-network routing (minimum 10km origin-destination distance floor with redraw, same standard as this creator's French maps, to avoid unrealistic walkable commutes). Special demand points (5 airports — Schiphol using real origin-destination traffic rather than total hub traffic, given its ~36% KLM/SkyTeam transfer rate; 11 universities; 8 university hospitals; Zuidas Amsterdam business district; Rotterdam port) sourced from official 2024 passenger/enrollment/bed-count/employment figures.\n\nMain limitation: the Netherlands has no open SIRENE-equivalent address-level establishment register, so the workplace side is capped at gemeente granularity rather than per-building — coarser than the residential side.",
+  "sources": [
+    "https://www.cbs.nl/nl-nl/dossier/nederland-regionaal/geografische-data/kaart-van-100-meter-bij-100-meter-met-statistieken",
+    "https://www.kadaster.nl/zakelijk/producten/adressen-en-gebouwen/bag",
+    "https://lisa.nl/",
+    "https://opendata.cbs.nl/#/CBS/nl/dataset/85481NED"
+  ],
+  "provenance": {
+    "method": "self-reported",
+    "submitted_by": "pierreggt",
+    "reviewed_by": null,
+    "date": "2026-12-15"
+  }
+}
