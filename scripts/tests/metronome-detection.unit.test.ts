@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   classifyDailyLockstep,
   classifyLoopSilence,
+  excessDaysAsLoopHours,
   updateCounterWatch,
   detectLockstepCohorts,
   frozenLoopTargets,
@@ -205,4 +206,34 @@ test("frozenLoopTargets: any deprecated core listing freezes the loop, and only 
   assert.deepEqual(frozenLoopTargets(targets, core, (key) => key === "map:jerusalem"), targets.slice(0, 2));
   // Nothing deprecated: the hourly series judges the loop.
   assert.deepEqual(frozenLoopTargets(targets, core, () => false), []);
+});
+
+// Clockless specs (one listing, no rider_loop): loop days are snapshot days
+// with excess over the organic allowance. Expected values are derived from the
+// 04:00Z snapshot cutoff, not from the implementation: snapshot D's last hour
+// bucket is D 03:00Z, which ends at D 04:00Z.
+test("excessDaysAsLoopHours keeps only excess days, as the snapshot day's last hour", () => {
+  const hours = excessDaysAsLoopHours([
+    { dateKey: "2026-12-12", spurious: 0 },
+    { dateKey: "2026-12-11", spurious: 13 },
+    { dateKey: "2026-12-13", spurious: 4 },
+  ]);
+  assert.deepEqual(hours, ["2026-12-11T03:00Z", "2026-12-13T03:00Z"]);
+});
+
+test("a clockless loop ages through paused and stopped by snapshot days without excess", () => {
+  const loopHours = excessDaysAsLoopHours([
+    { dateKey: "2026-12-19", spurious: 6 },
+    { dateKey: "2026-12-20", spurious: 10 },
+  ]);
+  // 12-20 04:00Z → 12-22 00:00Z = 44 h: still running.
+  assert.deepEqual(classifyLoopSilence(loopHours, Date.parse("2026-12-22T00:00:00Z")),
+    { lastLockstepHour: "2026-12-20T03:00Z", silentHours: 44, silence: "running" });
+  // Two snapshot days (12-21, 12-22) with no excess = 48 h: paused.
+  assert.equal(classifyLoopSilence(loopHours, Date.parse("2026-12-22T04:00:00Z")).silence, "paused");
+  // Seven snapshot days (12-21 … 12-27) with no excess = 168 h: stopped.
+  assert.deepEqual(classifyLoopSilence(loopHours, Date.parse("2026-12-27T04:00:00Z")),
+    { lastLockstepHour: "2026-12-20T03:00Z", silentHours: 168, silence: "stopped" });
+  // No excess day at all: no last loop hour (the report says so).
+  assert.equal(classifyLoopSilence(excessDaysAsLoopHours([{ dateKey: "2026-12-20", spurious: 0 }]), Date.parse("2026-12-22T00:00:00Z")).lastLockstepHour, null);
 });

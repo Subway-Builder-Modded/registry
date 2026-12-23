@@ -428,6 +428,23 @@ export function classifyLoopSilence(
   return { lastLockstepHour: last, silentHours, silence: silenceFor(silentHours) };
 }
 
+// A loop with fewer than two quiet core listings can never have a lockstep
+// hour (buildCohort needs at least two members active together), so a spec
+// with no rider_loop and a single base target has no loop clock: the guard
+// would call it silent from the first day. Such a "clockless" spec (a
+// single-listing faulty client, e.g. genoa 2026-09) is judged instead by the
+// snapshot days on which the engine's own estimate finds excess over the
+// spec's organic allowance. Snapshot D covers the day ending at D's 04:00Z
+// cutoff, so a loop day D maps to the hour bucket D 03:00Z, which keeps
+// classifyLoopSilence's thresholds and snapshotDayOf's incident_end advice
+// valid for it.
+export function excessDaysAsLoopHours(estimates: Array<{ dateKey: string; spurious: number }>): string[] {
+  return estimates
+    .filter((estimate) => estimate.spurious > 0)
+    .map((estimate) => `${estimate.dateKey}T03:00Z`)
+    .sort();
+}
+
 // Lockstep hours booked after a closed spec's incident_end. Snapshot D covers
 // the day ending at D's 04:00Z cutoff, so those are the hours from incident_end
 // 04:00Z on. The engine attributes nothing after the close, so any such hour

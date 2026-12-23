@@ -5,8 +5,18 @@ import { getFlagValue, hasFlag } from "../lib/cli.js";
 import { loadHourlySeries } from "../lib/hourly-downloads.js";
 import { isObject } from "../lib/json-utils.js";
 import {
+  computeBaselineDailyRate,
+  computeDaySpuriousEstimates,
+  computePeerSupersededRate,
+  extractTargetSeries,
+  normalizeLoopRepairSpec,
+  type LoopRepairSpec,
+  type SnapshotFileLike,
+} from "../lib/loop-download-repair.js";
+import {
   classifyLoopSilence,
   detectLockstepCohorts,
+  excessDaysAsLoopHours,
   frozenLoopTargets,
   lockstepHoursAfter,
   measureLocalExcess,
@@ -36,7 +46,11 @@ import { appendGitHubOutput, resolveRepoRoot, runAndExitOnError } from "../lib/s
 //     frozen loop (all targets deprecated, invisible to the hourly series) is
 //     judged by its targets' live GitHub release counters instead, compared
 //     with the counters the previous run saw (--previous-state, kept by the
-//     workflow in the metronome-watch issue).
+//     workflow in the metronome-watch issue). A clockless spec (one base
+//     target, no rider_loop: a single-listing faulty client) cannot have
+//     lockstep hours, so its loop days are the snapshot days with excess over
+//     the spec's organic allowance (excessDaysAsLoopHours), aged by the same
+//     48 h / 7 day stages.
 //   Closed — a spec stays listed until its incident_end leaves the window, but
 //     attributes nothing after the close, so it gets no silence stages; a
 //     lockstep hour after incident_end flags "resumed:<incident>" instead.
@@ -71,6 +85,9 @@ interface OpenSpec {
   coreKeys: string[];
   // Rider targets with no `end` — attributed every day the loop runs.
   openRiders: OpenRider[];
+  // No loop clock (see excessDaysAsLoopHours): the normalized spec, whose base
+  // targets' excess days stand in for lockstep hours. Null for clocked loops.
+  clockless: LoopRepairSpec | null;
 }
 
 interface OpenRider {
@@ -128,17 +145,49 @@ function loadOpenSpecs(repoRoot: string, windowStart: string): OpenSpec[] {
     const riderCore = isObject(raw.rider_loop) && Array.isArray(raw.rider_loop.core)
       ? raw.rider_loop.core.filter(isObject).map((entry) => `${entry.listing_type === "mod" ? "mod" : "map"}:${String(entry.listing_id)}`)
       : [];
+    const coreKeys = riderCore.length > 0 ? riderCore : [...versionsByListing.keys()].filter((key) => !riderKeys.has(key));
+    // Only base targets are judged by excess; a single-listing adoption or
+    // rider spec keeps the lockstep path.
+    const clockless = riderCore.length === 0 && coreKeys.length < 2
+      && Array.isArray(raw.targets) && raw.targets.length > 0
+      && !(Array.isArray(raw.adoption_targets) && raw.adoption_targets.length > 0)
+      && !(Array.isArray(raw.rider_targets) && raw.rider_targets.length > 0)
+      ? normalizeLoopRepairSpec(raw)
+      : null;
     specs.push({
       path: `${SPEC_DIR}/${fileName}`,
       incident: typeof raw.incident === "string" ? raw.incident : fileName,
       autoApply: raw.auto_apply === true,
       incidentEnd,
       versionsByListing,
-      coreKeys: riderCore.length > 0 ? riderCore : [...versionsByListing.keys()].filter((key) => !riderKeys.has(key)),
+      coreKeys,
       openRiders,
+      clockless,
     });
   }
   return specs;
+}
+
+// Excess days of a clockless spec's base targets, as loop hours, from the same
+// raw-counter estimate the engine attributes (raw_downloads is never clamped,
+// so applied days still count). Only snapshots from the day before the
+// baseline window are read.
+function clocklessLoopHours(repoRoot: string, spec: LoopRepairSpec): string[] {
+  const dir = resolve(repoRoot, "history");
+  const from = new Date(Date.parse(`${spec.baseline_start}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+  const snapshots = readdirSync(dir)
+    .filter((name) => /^snapshot_\d{4}_\d{2}_\d{2}\.json$/.test(name))
+    .map((name) => ({ name, dateKey: name.slice(9, 19).replaceAll("_", "-") }))
+    .filter(({ dateKey }) => dateKey >= from)
+    .sort((a, b) => a.dateKey.localeCompare(b.dateKey))
+    .map(({ name, dateKey }) => ({ dateKey, data: JSON.parse(readFileSync(resolve(dir, name), "utf-8")) as SnapshotFileLike }));
+  const peerSupersededRate = computePeerSupersededRate(snapshots, spec);
+  return spec.targets.flatMap((target) => {
+    const series = extractTargetSeries(snapshots, target);
+    const baselineDailyRate = computeBaselineDailyRate(series, spec);
+    if (baselineDailyRate === null) return [];
+    return excessDaysAsLoopHours(computeDaySpuriousEstimates(series, spec, target, { baselineDailyRate, peerSupersededRate }));
+  }).sort();
 }
 
 // Snapshots are dated by their ~04:00Z generation day, so the snapshots dated
@@ -307,13 +356,26 @@ function buildReport(repoRoot: string, endDate: string, days: number) {
     // Closed before the window end (as --list-auto-apply reads it): no longer
     // re-applied, and nothing attributed after the close.
     const closed = spec.incidentEnd !== null && spec.incidentEnd < endDate;
-    const resumedHours = closed ? lockstepHoursAfter(tracked.lockstepHours, spec.incidentEnd!) : [];
+    // A closed clockless spec is estimated only up to incident_end, so it
+    // cannot show a resumption; it is reported as closed.
+    const resumedHours = closed && !spec.clockless ? lockstepHoursAfter(tracked.lockstepHours, spec.incidentEnd!) : [];
+    const excessHours = spec.clockless && !closed ? clocklessLoopHours(repoRoot, spec.clockless) : [];
+    const windowStartMs = Date.parse(`${startDate}T00:00:00Z`);
     const state = closed
       ? (resumedHours.length > 0 ? "resumed" as const : "closed" as const)
+      : spec.clockless ? "clockless" as const
       : cohort.classification === "metronome" ? "looping" as const : frozen ? "frozen" as const : "quiet" as const;
     return {
       // Frozen loops are judged by their live counters (attachCounterWatch).
-      silence: frozen || closed ? null : classifyLoopSilence(tracked.lockstepHours, windowEndMs),
+      silence: frozen || closed ? null
+        : classifyLoopSilence(spec.clockless ? excessHours : tracked.lockstepHours, windowEndMs),
+      // Clockless specs: snapshot days in the window with excess over the allowance.
+      excessDays: excessHours
+        .filter((hour) => {
+          const ms = Date.parse(hour.replace("Z", ":00Z"));
+          return ms >= windowStartMs && ms < windowEndMs;
+        })
+        .map((hour) => hour.slice(0, 10)),
       counterWatch: null as CounterWatchReport | null,
       frozenTargets,
       frozenListings: new Set(frozenTargets.map((target) => target.key)).size,
@@ -477,15 +539,18 @@ function renderMarkdown(report: Report): string {
     const needsAction = loop.members.filter((member) => loop.flagged.includes(member.key));
     const stateNote = {
       looping: "",
+      clockless: "",
       quiet: " If it stays quiet, consider setting `incident_end`.",
       frozen: " Deprecated targets are out of the hourly series, so silence is judged by their live GitHub counters; check those before closing.",
       closed: ` Closed at \`incident_end\` ${loop.incidentEnd}: nothing is attributed after it, and the spec leaves this report once that day is out of the window.`,
       resumed: ` **The client is back:** ${loop.resumedHours.length} lockstep hour(s) after \`incident_end\` ${loop.incidentEnd} (first \`${loop.resumedHours[0]}\`). A closed spec attributes nothing after its close; reopen it (move \`incident_end\` and the riders' \`end\`) to correct the new days.`,
     }[loop.state];
     lines.push(
-      `### \`${loop.incident}\` — ${{ looping: "still looping", quiet: "quiet", frozen: `frozen (${loop.frozenListings} of ${loop.coreListings} target listings deprecated)`, closed: "closed", resumed: "resumed after its close" }[loop.state]}${loop.autoApply ? " (auto-applied daily)" : ""}`,
+      `### \`${loop.incident}\` — ${{ looping: "still looping", clockless: "single listing, no loop clock", quiet: "quiet", frozen: `frozen (${loop.frozenListings} of ${loop.coreListings} target listings deprecated)`, closed: "closed", resumed: "resumed after its close" }[loop.state]}${loop.autoApply ? " (auto-applied daily)" : ""}`,
       "",
-      `Lockstep hours per day: \`${loop.dailyLockstepHours.join(" ")}\` — ${loop.reason}.${stateNote}`,
+      loop.state === "clockless"
+        ? `No loop clock (no lockstep hours are possible with one listing), so silence is judged by the snapshot days with excess over the spec's organic allowance: ${loop.excessDays.length} of the last ${report.window.days} days${loop.excessDays.length > 0 ? `, latest \`${loop.excessDays.at(-1)}\`` : ""}.`
+        : `Lockstep hours per day: \`${loop.dailyLockstepHours.join(" ")}\` — ${loop.reason}.${stateNote}`,
       "",
     );
     if (loop.silence) {

@@ -10,7 +10,9 @@ set `end` on those once confirmed, or they keep being attributed. It also
 reports a known loop gone silent — `paused` after 48 h without a loop hour,
 `stopped` after 7 days (close the spec then) — and, for a frozen loop (all
 targets deprecated), whether its targets' live release counters still grow.
-In a spec with a loop clock (`rider_loop`), nothing is attributed for a
+A single-listing spec (one base target, no `rider_loop`) has no lockstep hours,
+so its silence is judged by the snapshot days on which the engine finds excess
+over the spec's organic allowance. In a spec with a loop clock (`rider_loop`), nothing is attributed for a
 snapshot day on which the loop never fired. Opt a spec in only once its model
 is vetted and its targets are live (not deprecated).
 
