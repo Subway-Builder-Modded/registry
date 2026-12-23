@@ -6,6 +6,61 @@ interpreting download counts and analytics. Append new incidents at the top.
 
 ---
 
+## 2026-09-30 → ongoing — genoa single-listing faulty client (corrected daily)
+
+**What happened:** from 2026-09-30, `genoa` (Maximilian284's Italy pack) jumped
+from ~0.9 downloads/day to ~13.6/day, all on 1.1.0, and has held that rate for
+12 weeks (weekly coefficient of variation 0.17, the steadiest in the registry)
+while the rest of the pack declined (milan 4.6 → 1.5/day, rome 5.2 → 1.6/day).
+There was no release and no asset re-upload: `GEN.zip` is unchanged since
+2026-07-18 and its GitHub digest matches the sha256 in the pack's `GEN.json`.
+The operator noticed it as a likely metronome. It is not one: fetches are
+spread through the day (217 of 744 hours from 2026-11-22, peaks 15–16Z and
+19–20Z, 17% at 01–07 Italian time) and no other listing rides its hours (best
+overlap lift 1.4×, explained by the shared European daytime), so the
+lockstep detector never saw it. It matches the charleston-huntington-wv
+faulty-client signature: a rate far out of line with the audience, flat
+day-over-day, partly in dead local hours.
+
+**Correction:** `history/loop-repair-specs/2026_12_23_genoa_faulty_client.json`
+(`auto_apply: true`, `incident_end` open) uses the base model: allowance = the
+2026-08-01..09-28 baseline (0.92/day) rounded up to 1/day, and every fetch above
+it from 2026-09-30 is attributed. First apply: **+1,062 fetches** across 84
+day-deltas (adjusted 1.1.0 1,268 → 207). The metronome guard judges this
+single-listing spec by its excess days instead of lockstep hours (#17963).
+
+**Residual effects:**
+
+- The allowance errs toward attributing less: the pack's organic trend fell
+  after the baseline window.
+- The registry-wide sweeps (next entry) add 1 to genoa on sweep days; those are
+  inside the attributed excess.
+- Close the spec (`incident_end`) when the guard reports it `stopped`.
+
+---
+
+## 2026-07 → ongoing — Registry-wide one-copy-per-listing sweeps (recorded, not corrected)
+
+**What happened:** in single hours, nearly every listing in the registry
+receives one download: 387 listings (418 downloads) at 2026-12-10T19Z and 340 at
+22Z, 277 at 2026-11-30T08Z, 215 at 2026-12-18T00Z, against ~16 low-traffic
+listings active in a normal hour. There were 13 hours with ≥ 100 listings from
+2026-10-01 to 2026-12-22 (~2,800 downloads) and 34 with ≥ 150 in July–September,
+some spread over two adjacent hours. They are not the registry's own fetches
+(the attribution ledger records 6 pipeline fetches on 2026-12-10), no registry
+workflow but the routine hourly runs ran in those hours, and the Railyard app
+has no download-all feature.
+
+**Why not corrected:** they are infrequent and irregular, one copy per listing,
+and sometimes offset across adjacent hours, which fits enthusiastic users
+downloading the whole library (the operator has seen a few do this), so they
+may be genuine downloads. The effect is close to uniform (+1 per listing per
+sweep), which barely moves popular listings but is a large share of a quiet
+listing's recent downloads (e.g. `pianura-emiliana`, ~17 downloads in
+October–December). Revisit if they become regular or frequent.
+
+---
+
 ## 2026-11-17 → ongoing — Metronome v3: the holdouts client follows the France pack's update manifest (36 listings)
 
 **What happened:** on 2026-11-17 pierreggt's France pack released new versions

@@ -1,0 +1,19 @@
+{
+  "incident": "genoa-faulty-client-2026-09",
+  "source": "manual-correction/genoa-faulty-client",
+  "incident_start": "2026-09-30",
+  "incident_end": null,
+  "baseline_start": "2026-08-01",
+  "baseline_end": "2026-09-28",
+  "auto_apply": true,
+  "daily_spurious_cap": null,
+  "targets": [
+    {
+      "listing_type": "map",
+      "listing_id": "genoa",
+      "version": "1.1.0",
+      "note": "latest version since 2026-07-19 (no successor), so every incident day allows the baseline-window rate"
+    }
+  ],
+  "note": "Single-listing faulty-client inflation, not a metronome: from 2026-09-30 genoa (Maximilian284, IT pack) jumped from ~0.9/day to ~13.6/day (1.1.0 only), steady for 12 weeks (weekly CV 0.17) while the rest of the pack declined (milan 4.6 -> 1.5/day), with no release or asset re-upload (GEN.zip digest matches GEN.json sha256; asset unchanged since 2026-07-18). Fetches are spread through the day (217 of 744 hours since 11-22, peaks 15-16Z and 19-20Z, 17% at 01-07 local), not in lockstep with any other listing (best overlap lift 1.4x, diurnal), so no rider loop applies. Allowance = baseline 2026-08-01..09-28 mean rounded up (1/day); the pack's declining organic trend makes that err toward attributing less. Registry-wide one-per-listing sweeps (e.g. 2026-12-10T19Z, 387 listings) add 1 to genoa on sweep days like every listing and are out of scope here."
+}
