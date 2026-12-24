@@ -53,7 +53,14 @@
     "hospitals",
     "universities"
   ],
-  "file_sizes": {},
+  "file_sizes": {
+    "NLD.pmtiles": 694.43,
+    "buildings_index.bin.gz": 340.04,
+    "config.json": 0,
+    "demand_data.json.gz": 4.65,
+    "roads.geojson.gz": 46.13,
+    "runways_taxiways.geojson.gz": 0.57
+  },
   "included_cities": [
     "Amsterdam",
     "Rotterdam",
@@ -66,5 +73,83 @@
     "Breda",
     "Nijmegen",
     "Maastricht"
-  ]
+  ],
+  "grid_statistics": {
+    "residentWeightedNearestNeighborKm": {
+      "p10": 0.06598433948684271,
+      "p25": 0.09241801054162652,
+      "p50": 0.12749645968607742,
+      "p75": 0.17507219091952944,
+      "p90": 0.238357103493418,
+      "mean": 0.1493337278402121
+    },
+    "workerWeightedNearestNeighborKm": {
+      "p10": 0.06394394769881717,
+      "p25": 0.09115556227334824,
+      "p50": 0.13342817943006388,
+      "p75": 0.25364020679135096,
+      "p90": 0.509646745580062,
+      "mean": 0.2377209266145304
+    },
+    "commuteDistanceKm": {
+      "p10": 12635,
+      "p25": 16172,
+      "p50": 22073,
+      "p75": 31915,
+      "p90": 48716,
+      "mean": 28179.01868609787
+    },
+    "residentCellDensity": {
+      "p10": 180,
+      "p25": 300,
+      "p50": 630,
+      "p75": 1240,
+      "p90": 2000,
+      "mean": 940.734283663214
+    },
+    "workerCellDensity": {
+      "p10": 60,
+      "p25": 60,
+      "p50": 180,
+      "p75": 420,
+      "p90": 960,
+      "mean": 461.3630419474902
+    },
+    "detail": {
+      "radiusKm": 0.13042860307345105,
+      "expectedPointSpacingKm": 0.4737243631555227,
+      "normalizedRadius": 0.2753259346947111,
+      "activityPerPoint": 96.90167328657145,
+      "playableAreaKm2": 33772,
+      "playableAreaPerPointKm2": 0.35675652835291133,
+      "playableCatchmentRadiusKm": 0.336985355668966,
+      "localityScore": 1,
+      "deaggregationScore": 1,
+      "score": 1
+    },
+    "polycentrism": {
+      "activity": {
+        "score": 0,
+        "continuousScore": 0.9987640837578551,
+        "detectedCenterCount": 1,
+        "effectiveCenterCount": 1,
+        "largestCenterShare": 1,
+        "bandwidthKm": 1.3,
+        "reliabilityScore": 1,
+        "supportLevel": "high",
+        "usedFallback": false,
+        "topCenters": [
+          {
+            "longitude": 5.252791144247606,
+            "latitude": 52.09491187002029,
+            "massShare": 1,
+            "assignedMass": 18346200,
+            "assignedPointCount": 94664,
+            "prominenceRatio": 1
+          }
+        ]
+      }
+    }
+  },
+  "last_updated": 1797292800
 }
