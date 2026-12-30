@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "id": "greater-ghent",
+  "answers": {
+    "workplace_count": "none",
+    "workplace_granularity": "none",
+    "workplace_resolution": "ml_hybrid_footprints",
+    "workplace_intensity": "fine_types_generic",
+    "resident_count": "total_population",
+    "resident_granularity": "adm4",
+    "resident_resolution": "ml_hybrid_footprints",
+    "resident_intensity": "fine_types_generic",
+    "od_metric": "none",
+    "od_granularity": null
+  },
+  "notes": "Residents: Statbel population per statistical sector, 1 January 2025 (https://statbel.fgov.be/en/open-data/population-statistical-sector-12), on the 2025 sectors (https://statbel.fgov.be/en/open-data/statistical-sectors-2025). Summed over the 10 core municipalities: 516,036; 354 residents have no known sector (0.07%). Each sector's population is spread over its residential buildings by floor area (Overture Maps footprints × storeys, release 2026-12-16.0). Workers: residents × 0.45, an assumed employment rate (not an official figure).\nJobs: no official workplace data. Floor area per building type divided by planning values of m² per job; the shops, offices, cafés and practices that OpenStreetMap places in a building count as workplaces there; buildings on OSM hospital/university sites count as such; halls without a known number of floors count one storey. One official anchor: UZ Gent set to its 7,052 staff in 2025. All jobs are scaled to the number of workers (closed region).\nTrains: the 28 stations and halts in the map as outside connections, each with half the average weekday journeys that begin there in NMBS/SNCB \"2025 Reizigersaantallen\" (green column, each traveller once, no transfers); the other half are residents leaving, already counted as workers. Distance-decay exponent 1.5.\nFlows: no commuting table; a doubly constrained gravity model calibrated on a 9 km mean commute (straight line × 1.3), driving times and distances by road with OSRM.\nNot included: students and school trips, hospital visitors, commuters from outside the map other than by train.",
+  "sources": [
+    "https://statbel.fgov.be/en/open-data/population-statistical-sector-12",
+    "https://statbel.fgov.be/en/open-data/statistical-sectors-2025",
+    "https://www.belgiantrain.be/nl/about-sncb/enterprise/publications/travellers-counts",
+    "https://docs.overturemaps.org/guides/buildings/",
+    "https://www.openstreetmap.org/copyright",
+    "https://www.uzgent.be/nl/over-het-uz-gent"
+  ],
+  "provenance": {
+    "method": "reviewed",
+    "submitted_by": "davevancauwenberghe",
+    "reviewed_by": "ahkimn",
+    "date": "2026-12-30"
+  }
+}
