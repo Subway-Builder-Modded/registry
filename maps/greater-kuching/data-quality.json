@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "greater-kuching",
+  "answers": {
+    "workplace_count": "physical_measured",
+    "workplace_granularity": "mesh_250",
+    "workplace_resolution": "ml_hybrid_footprints",
+    "workplace_intensity": "fine_types_generic",
+    "resident_count": "employed_residents",
+    "resident_granularity": "mesh_250",
+    "resident_resolution": "ml_hybrid_footprints",
+    "resident_intensity": "fine_types_generic",
+    "od_metric": "structured_marginals",
+    "od_granularity": "mesh_250"
+  },
+  "notes": "## How it was made\n- District population comes from DOSM, with an assumed commute rate of 50%.\n- Homes and jobs are placed using OpenStreetMap building types and sizes.\n- Airport and university riders are estimates.\n\n## Limitations\n- Demand is modelled, not measured. Jobs and driving times are approximate.\n- Most building heights are estimated and do not match real buildings.\n- Hospitals, schools, malls and government offices have no special demand yet.\n\n## Sources and credits\n- Population and district boundaries: Department of Statistics Malaysia (OpenDOSM), CC BY 4.0, https://open.dosm.gov.my\n- Map data: © OpenStreetMap contributors, ODbL, https://www.openstreetmap.org/copyright\n- Buildings: Overture Maps Foundation, https://overturemaps.org\n- Airport passengers (5.76 million in 2025): https://en.wikipedia.org/wiki/Kuching_International_Airport\n- Built with Depot: https://github.com/Subway-Builder-Modded/depot",
+  "sources": [
+    "https://open.dosm.gov.my",
+    "https://www.openstreetmap.org/copyright",
+    "https://overturemaps.org",
+    "https://en.wikipedia.org/wiki/Kuching_International_Airport",
+    "https://github.com/Subway-Builder-Modded/depot"
+  ],
+  "provenance": {
+    "method": "self-reported",
+    "submitted_by": "hirzi-hhh",
+    "reviewed_by": null,
+    "date": "2026-12-29"
+  }
+}
