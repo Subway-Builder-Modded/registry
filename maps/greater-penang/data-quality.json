@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "greater-penang",
+  "answers": {
+    "workplace_count": "physical_inferred",
+    "workplace_granularity": "mesh_250",
+    "workplace_resolution": "osm_footprints",
+    "workplace_intensity": "size_only",
+    "resident_count": "employed_residents",
+    "resident_granularity": "mesh_250",
+    "resident_resolution": "osm_footprints",
+    "resident_intensity": "size_only",
+    "od_metric": "structured_marginals",
+    "od_granularity": "mesh_250"
+  },
+  "notes": "Greater Penang: Penang Island, Seberang Perai, Sungai Petani, Kulim and the Parit Buntar area.\n\nSources\n- Population: DOSM population_district, as of 2026-01-01: https://open.dosm.gov.my/data-catalogue/population_district\n- District boundaries: https://github.com/dosm-malaysia/data-open\n- OpenStreetMap, Geofabrik extract downloaded December 2026: https://download.geofabrik.de/asia/malaysia-singapore-brunei.html\n- Buildings and roads tooling: Overture Maps and Depot: https://github.com/Subway-Builder-Modded/depot\n- Penang Airport, 8.31 million passengers in 2025: https://www.bernama.com/en/news.php?id=2533015\n\nPipeline\n- Commuters: 50% of each district's population (an assumption). Partly covered districts are scaled by the share of their area on the map.\n- Homes: placed by OSM building footprint and levels, in irregular clusters about 500 m apart.\n- Jobs: estimated from footprint and levels of OSM buildings tagged as non-residential or with shop, office or amenity tags. No employment or commuter-flow data is used.\n- Home to job: weighted random assignment with exponential distance decay (7 km). Groups are 200 people or fewer.\n- Special demand (estimates): airport, USM, UiTM Permatang Pauh, Politeknik Seberang Perai, INTI Penang.\n- Shopping: trips equal to about 6% of commuters, to 7 malls, weighted by my own estimate of popularity.\n- Driving: straight-line distance x 1.35; time from an assumed fixed speed, not road routing.\n\nLimitations\nDemand is modelled and not calibrated against ridership. Most missing building heights are estimated.",
+  "provenance": {
+    "method": "self-reported",
+    "submitted_by": "hirzi-hhh",
+    "reviewed_by": null,
+    "date": "2027-01-02"
+  }
+}
